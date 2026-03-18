@@ -1,0 +1,13 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace SistemaLibreria.Infraestructure.Models;
+
+public partial class TbMetodoPago
+{
+    public int IdMetodoPago { get; set; }
+
+    public string? Metodo { get; set; }
+
+    public virtual ICollection<TbCompra> TbCompra { get; set; } = new List<TbCompra>();
+}

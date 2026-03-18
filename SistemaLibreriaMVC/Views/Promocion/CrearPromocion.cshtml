@@ -1,0 +1,261 @@
+﻿
+@model SistemaLibreria.Application.DTOs.PromocionDTO
+
+@section Estilos{
+    <link rel="stylesheet" href="~/Cliente/css/stylesAnimation.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet"/>
+  
+}
+
+<div class="container" style="background-color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom:5rem">
+    <div style="position: relative; width: 100vw; height: 400px; background: url('/Cliente/assets/slider2.jpg'); background-size: cover; background-position: center; overflow: hidden">
+       <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: url('/Cliente/assets/wave.png'); background-size: 1000px 100px; animation: animate1 40s linear infinite; z-index: 1"></div>
+       <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: url('/Cliente/assets/wave.png'); background-size: 1000px 100px; animation: animate1 25s linear infinite; z-index: 2; opacity: 0.7"></div>
+       <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: url('/Cliente/assets/wave.png'); background-size: 1000px 100px; animation: animate1 20s linear infinite; z-index: 3; opacity: 0.5"></div>   
+    </div>
+
+    <h2 style="font-size: 1.3rem; font-weight: bold; margin-top: 2rem; color: #012648; margin-bottom:2rem">Mantenimiento Promoción</h2>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+    
+    <form asp-action="CrearPromocion" method="post" asp-antiforgery="true" enctype="multipart/form-data" style="width: 90%">
+        <div class="row" >
+           
+            <div class="col-md-6 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Nombre Promoción</label>
+                    <input class="form-control py-2 rounded-pill" asp-for="NombrePromocion" />
+                    <span asp-validation-for="NombrePromocion" class="text-danger"></span>
+                </div>
+            </div>
+            
+      <!-- Selector de Tipo de Promoción -->
+    <div class="col-md-6 mb-3">
+        <div class="form-group">
+            <label class="control-label">Tipo Promoción</label>
+            <select class="form-control py-2 rounded-pill" asp-for="TipoPromocion" id="tipoPromocionSelect" required>
+                <option value="">Seleccione tipo</option>
+                <option value="Producto">Producto</option>
+                <option value="Categoria">Categoría</option>
+            </select>
+            <span asp-validation-for="TipoPromocion" class="text-danger"></span>
+        </div>
+    </div>
+
+<!-- Selector de Productos -->
+ <div class="col-md-6 mb-3" id="productosContainer" style="display:none;">
+        <div class="form-group">
+            <label>Seleccionar Productos</label>
+            <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 10px; padding: 10px;">
+                @foreach (var producto in ViewBag.ListProductos)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="selectedProducto" 
+                               value="@producto.IdProducto" id="producto_@producto.IdProducto">
+                        <label class="form-check-label" for="producto_@producto.IdProducto">
+                            @producto.NombreProducto
+                        </label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+<!-- Selector de Categorías-->
+<div class="col-md-6 mb-3" id="categoriasContainer" style="display:none;">
+        <div class="form-group">
+            <label>Seleccionar Categorías</label>
+            <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 10px; padding: 10px;">
+                @foreach (var categoria in ViewBag.ListCategoria)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="selectedCategoria" 
+                               value="@categoria.IdCategoria" id="categoria_@categoria.IdCategoria">
+                        <label class="form-check-label" for="categoria_@categoria.IdCategoria">
+                            @categoria.NombreCategoria
+                        </label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+
+            <div class="col-md-3 mb-3">
+    <div class="form-group">
+        <label class="control-label">Descuento</label>
+        <input type="number" 
+               step="0.01" 
+               min="0.05"
+               value="0.05"
+               class="form-control" 
+               asp-for="Descuento" 
+               pattern="[0-9]+([\.,][0-9]+)?" 
+               title="Solo se permiten números (ej. 10 o 10.5)" />
+        <span asp-validation-for="Descuento" class="text-danger"></span>
+    </div>
+</div>
+            
+            
+            <div class="col-md-2 mb-3">
+            <div class="form-group">
+                <label class="control-label">Estado</label>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="Activo" value="true" checked>
+                    <label class="form-check-label">Activo</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="Activo" value="false">
+                    <label class="form-check-label">Inactivo</label>
+                </div>
+                <span asp-validation-for="Activo" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+                <div class="form-group">
+                    <label asp-for="FechaInicio" class="control-label" >Fecha Inicio</label>
+                    <input asp-for="FechaInicio" type="date" class="form-control  py-2 rounded-pill" 
+                       value="@DateTime.Today.ToString("yyyy-MM-dd")"     required />
+                    <span asp-validation-for="FechaInicio" class="text-danger"></span>
+                </div>
+            </div>
+
+        <div class="col-md-3 mb-3">
+                <div class="form-group">
+                    <label asp-for="FechaFin" class="control-label">Fecha Fin</label>
+                    <input asp-for="FechaFin" type="date" class="form-control  py-2 rounded-pill" 
+                       value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    <span asp-validation-for="FechaFin" class="text-danger"></span>
+                </div>
+            </div>
+           
+             <div class="col-md-12 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Descripción</label>
+                    <textarea class="form-control py-2 rounded-pill" asp-for="Descripcion"></textarea>
+                    <span asp-validation-for="Descripcion" class="text-danger"></span>
+                </div>
+            </div>
+
+          
+            
+            <!-- Crear Promocion -->
+            <div class="col-md-12 mt-4">
+                <button type="submit" class="btn" style="
+                color: white; 
+                font-size: 12px;
+                font-weight: 500;
+                padding: 10px 24px;
+                border: none;
+                border-radius: 15px;
+                background:#F84241;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                transition: all 0.3s ease;
+                cursor: pointer;">
+                Guardar Promocion
+            </button>
+            </div>
+        </div>
+    </form>
+
+  
+      <div class="container" form asp-action="CrearProducto">
+    <section style="padding: 3rem">
+    <div class="container py-5">
+    <h3 style="text-align: left;color: #8E1010;font-size: 1.5rem;font-weight: bold;padding-bottom: 10px;">Promociones</h3>
+    <div class="table-responsive" >
+        <table class="table table-bordered ">
+            <thead class="table-bordered" style="border-bottom: 4px solid #EBEDF2;">
+                <tr>
+                    <th >Nombre</th>
+                    <th>Descuento</th>
+                    <th>Fecha Inicio</th>
+                    <th>Fecha Fin</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Editar</th>
+                </tr>
+            </thead>
+            <tbody >
+                @foreach (var item in ViewBag.ListPromocion)
+                {
+                    <tr >
+                        <td >@item.NombrePromocion</td>
+                        <td>@item.Descuento.ToString("P0")</td>
+                        <td>@item.FechaInicio.ToString("dd/MM/yyyy")</td>
+                        <td>@item.FechaFin.ToString("dd/MM/yyyy")</td>
+                        <td>@item.TipoPromocion</td>
+                        <td class="btn btn-sm">@item.Estado</td>
+                         <td class="align-middle">
+                        <a class="btn btn-sm" asp-action="Editar" asp-route-id="@item.IdPromocion" 
+                       style="border-radius: 15px; background: #F84241; color: white; padding: 0.5rem 0.7rem;
+                              border: none; transition: all 0.3s ease;"
+                       title="Editar producto"
+                       onmouseover="this.style.backgroundColor='#e03130'; this.style.transform='scale(1.1)';" 
+                       onmouseout="this.style.backgroundColor='#F84241'; this.style.transform='scale(1)';">
+                        <i class="ri-edit-2-fill"></i>
+                       </a>
+                      
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    </div>
+
+    </section>
+</div>
+
+</div>
+
+
+
+ @section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const select = document.getElementById('tipoPromocionSelect');
+            const productosDiv = document.getElementById('productosContainer');
+            const categoriasDiv = document.getElementById('categoriasContainer');
+            
+            function toggleSelectors() {
+                productosDiv.style.display = 'none';
+                categoriasDiv.style.display = 'none';
+                
+                if (select.value === 'Producto') {
+                    productosDiv.style.display = 'block';
+                } else if (select.value === 'Categoria') {
+                    categoriasDiv.style.display = 'block';
+                }
+            }
+            
+            select.addEventListener('change', toggleSelectors);
+            
+            document.querySelector('form').addEventListener('submit', function(e) {
+                if (select.value === 'Producto') {
+                    const selectedProducts = document.querySelectorAll('input[name="selectedProducto"]:checked');
+                    if (selectedProducts.length === 0) {
+                        e.preventDefault();
+                        alert('Debe seleccionar al menos un producto');
+                        return false;
+                    }
+                }
+                
+                if (select.value === 'Categoria') {
+                    const selectedCategories = document.querySelectorAll('input[name="selectedCategoria"]:checked');
+                    if (selectedCategories.length === 0) {
+                        e.preventDefault();
+                        alert('Debe seleccionar al menos una categoría');
+                        return false;
+                    }
+                }
+            });
+            
+            toggleSelectors();
+        });
+    </script>
+}

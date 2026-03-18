@@ -1,0 +1,325 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+.navbar {
+    transition: all 0.3s ease;
+    padding: 15px 0;
+}
+
+.navbar.scrolled {
+    background-color: rgba(0,0,0,0.8) !important;
+    padding: 10px 0;
+}
+
+/* Logo más a la derecha */
+.sidebar-brand-icon.me-auto {
+    margin-right: 5rem !important; 
+}
+
+.d-flex.me-0 {
+    margin-left: -2rem !important; 
+    margin-right: 0 !important;
+}
+
+
+.navbar-nav.mx-auto {
+    position: relative;
+    left: 0;
+    transform: translateX(0);
+}
+
+
+.nav-link {
+    color: #8E1010 !important;
+    font-weight: bold;
+    font-size: 1rem;
+    margin: 0 10px;
+    transition: all 0.3s ease;
+}
+
+ .nav-link:hover {
+   color: #8E1010 !important;
+ }
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+
+}
+
+
+html, body {
+       overflow-x: hidden;
+
+}
+
+.container, .container-fluid {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    max-width: 100% !important;
+}
+
+
+.carousel {
+    width: 100vw;
+    height: 600px;
+    margin-left: calc(-50vw + 50%); 
+    position: relative;
+    left: 0;
+    overflow: hidden;
+}
+
+    /* Items del carousel */
+    .carousel .list .item {
+        width: 180px;
+        height: 250px;
+        position: absolute;
+        top: 75%;
+        transform: translateY(-70%);
+        left: 70%;
+        border-radius: 20px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        background-position: center center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        z-index: 100;
+        transition: 1s;
+    }
+
+
+        .carousel .list .item:nth-child(1),
+        .carousel .list .item:nth-child(2) {
+            top: 0;
+            left: 0;
+            transform: translate(0, 0);
+            border-radius: 0;
+            width: 100vw;
+            height: 100%;
+            background-size: cover;
+            background-position: center center;
+            
+        }
+       
+        .carousel .list .item:nth-child(3) {
+            left: 67%;
+        }
+
+        .carousel .list .item:nth-child(4) {
+            left: calc(67% + 200px);
+        }
+
+        .carousel .list .item:nth-child(5) {
+            left: calc(67% + 400px);
+        }
+
+        .carousel .list .item:nth-child(6) {
+            left: calc(67% + 600px);
+        }
+
+        .carousel .list .item:nth-child(n+7) {
+            left: calc(67% + 800px);
+            opacity: 0;
+        }
+
+/* Contenido del carousel */
+.list .item .content {
+    position: absolute;
+    top: 50%;
+    left: 10vw;
+    transform: translateY(-50%);
+    width: 40vw;
+    max-width: 500px;
+    text-align: left;
+    color: #fff;
+    display: none;
+    padding: 20px;
+}
+
+.list .item:nth-child(2) .content {
+    display: block;
+}
+
+/* Estilos de texto */
+.content .title {
+    font-size: 70px;
+    text-transform: uppercase;
+    color: #8E1010;
+    
+    font-weight: bold;
+    line-height: 1;
+    opacity: 0;
+    animation: animate 1s ease-in-out 0.3s 1 forwards;
+}
+
+.content .name {
+    font-size: 40px;
+    text-transform: uppercase;
+    font-weight: bold;
+    line-height: 1;
+    text-shadow: 3px 4px 4px rgba(255, 255, 255, 0.5);
+    opacity: 0;
+    animation: animate 1s ease-in-out 0.6s 1 forwards;
+    color: #5F99B9;
+}
+
+/*.content .des {
+    margin-top: 10px;
+    margin-bottom: 20px;
+    font-size: 20px;
+    
+    margin-left: 5px;
+    opacity: 0;
+    animation: animate 1s ease-in-out 0.9s 1 forwards;
+}
+
+.des {
+    background-color: rgba(0, 0, 0, 0.5); 
+    padding: 15px; 
+    border-radius: 8px; 
+    display: inline-block;
+    max-width: 80%; 
+}*/
+
+.content .btn {
+    margin-left: 5px;
+    opacity: 0;
+    animation: animate 1s ease-in-out 1.2s 1 forwards;
+}
+
+    .content .btn button {
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        border: 2px solid #fff;
+        color: #F84241;
+    }
+
+        .content .btn button:nth-child(1) {
+            margin-right: 15px;
+            color: #5F99B9;
+        }
+
+
+            .content .btn button:nth-child(2):hover {
+                background-color: #14ff72cb;
+                color: #fff;
+                border-color: #14ff72cb;
+            }
+
+/* Animaciones */
+@keyframes animate {
+    from {
+        opacity: 0;
+        transform: translate(0, 100px);
+        filter: blur(33px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(0);
+        filter: blur(0);
+    }
+}
+
+/* Controles de navegación */
+.arrows {
+    position: absolute;
+    top: 80%;
+    right: 10vw;
+    z-index: 100;
+    width: 300px;
+    max-width: 30%;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+    .arrows button {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: #8E1010;
+        color: #fff;
+        border: none;
+        outline: none;
+        font-size: 16px;
+        font-family: monospace;
+        font-weight: bold;
+        transition: .5s;
+        cursor: pointer;
+    }
+
+        .arrows button:hover {
+            background: #fff;
+            color: #000;
+        }
+
+/* Barra de progreso */
+.carousel .timeRunning {
+    position: absolute;
+    z-index: 1000;
+    width: 0%;
+    height: 4px;
+    background-color: #8E1010;
+    left: 0;
+    top: 0;
+    animation: runningTime 7s linear 1 forwards;
+}
+
+@keyframes runningTime {
+    from {
+        width: 0%;
+    }
+
+    to {
+        width: 100%;
+    }
+}
+
+/* Diseño Responsive */
+@media screen and (max-width: 999px) {
+    .list .item .content {
+        left: 5vw;
+        width: 50vw;
+    }
+
+    .content .title,
+    .content .name {
+        font-size: 70px;
+    }
+
+    .arrows {
+        right: 5vw;
+    }
+}
+
+@media screen and (max-width: 690px) {
+    .carousel {
+        height: 400px;
+    }
+
+    .list .item .content {
+        width: 80vw;
+        left: 10vw;
+    }
+
+    .content .title,
+    .content .name {
+        font-size: 45px;
+    }
+
+    .content .des {
+        font-size: 16px;
+    }
+
+    .content .btn button {
+        padding: 8px 15px;
+        font-size: 14px;
+    }
+
+    .arrows {
+        top: 70%;
+        right: 10vw;
+    }
+}

@@ -1,0 +1,72 @@
+﻿@model SistemaLibreria.Application.DTOs.CompraDTO
+@section Estilos {
+    <link rel="stylesheet" href="~/Cliente/css/factura.css">
+}
+<div class="factura-nueva-wrapper" id="print-area">
+    <aside class="factura-aside">
+        <img src="~/Cliente/assets/icono.png" alt="Logo Pages & Dreams" class="factura-logo">
+        <h2>Pages & Dreams</h2>
+        <div class="factura-id">
+            <span>Factura No: @Model.IdCompra</span>
+            
+        </div>
+        <div class="factura-fecha">
+            <span>Fecha: @Model.FechaCreacion</span>
+            
+        </div>
+    </aside>
+    <main class="factura-main">
+        <section class="factura-info">
+            <div class="factura-bloque">
+                <h4>Cliente</h4>
+                <p><strong>@Model.IdUsuarioNavigation.NombreUsuario</strong></p>
+                <p>Tel: @Model.IdUsuarioNavigation.Telefono</p>
+                <p>@Model.IdUsuarioNavigation.Correo</p>
+            </div>
+            <div class="factura-bloque">
+                <h4>Envío</h4>
+                <p>Dirección: @Model.DireccionEnvio</p>
+                <p>Estado: @Model.IdEstadoNavigation.NombreEstado</p>
+                <p>Método de Pago: @Model.IdMetodoPagoNavigation.Metodo</p>
+            </div>
+        </section>
+        <section class="factura-productos">
+            <h4>Detalle de Productos</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cant.</th>
+                        <th>Precio</th>
+                        <th>Descuento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var detalle in Model.TbDetalleCompra)
+                    {
+                        <tr>
+                            <td>@detalle.IdProductoNavigation.NombreProducto</td>
+                            <td>@detalle.Cantidad</td>
+                            <td>₡@detalle.PrecioUnitario.ToString("N2")</td>
+                            <td>@detalle.DescuentoAplicado.Value.ToString("P0")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+        <section class="factura-totales">
+            <div>
+                <span>Sub Total:</span>
+                <strong>₡@Model.Subtotal.ToString("N2")</strong>
+            </div>
+            <div>
+                <span>IVA (13%):</span>
+                <strong>₡@((Model.Subtotal * 0.13M).ToString("N2"))</strong>
+            </div>
+            <div class="factura-total-final">
+                <span>Total:</span>
+                <strong>₡@Model.Total</strong>
+            </div>
+        </section>
+    </main>
+</div>

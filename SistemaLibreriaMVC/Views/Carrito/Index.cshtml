@@ -1,0 +1,377 @@
+﻿@model SistemaLibreria.Application.DTOs.CarritoDTO
+@section Estilos {
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet"/>}
+    @Html.AntiForgeryToken()
+<div class="container py-5" >
+    <div class="row">
+     <div class="col-md-6" style="padding: 1rem">
+            <div class="card " style="border: none">
+                <div class="card-header" style="background-color:white; border: none">
+                    <p class="mb-0" style="text-align: left;color: #8E1010;font-size: 1.3rem;font-weight: bold;margin-top:2rem; margin-bottom:2rem">Cliente</p>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <label style=" font-size: 1rem; color: #69727D" class="form-label">Nombre:</label>
+                        <input type="text" class="form-control py-2 rounded-pill" value="@User.Identity.Name" readonly>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label style=" font-size: 1rem; color: #69727D" class="form-label">Dirección exacta</label>
+                        <textarea id="direccionExacta" class="form-control py-2 rounded-pill" rows="2" 
+                                      placeholder="Casa, apartamento, local, punto de referencia"
+                        required></textarea>
+                    </div>
+
+                    <!-- Selección de método de pago -->
+                    <div class="mb-3 " style="margin-top: 3rem">
+                        <label class="form-label">Método de Pago</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="metodoPago" 
+                                   id="metodoTarjeta" value="1" checked>
+                            <label class="form-check-label" for="metodoTarjeta">
+                                Tarjeta de Crédito/Débito
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="metodoPago" 
+                                   id="metodoEfectivo" value="2">
+                            <label  class="form-check-label" for="metodoEfectivo">
+                                Efectivo
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Formulario de tarjeta -->
+                    <div id="formularioTarjeta">
+                        <div class="mb-3">
+                            <label style=" font-size: 1rem; color: #69727D" class="form-label">Titular de la Tarjeta</label>
+                            <input type="text" class="form-control py-2 rounded-pill" id="titularTarjeta" 
+                                   placeholder="Nombre como aparece en la tarjeta">
+                            <div class="invalid-feedback" id="errorTitular"></div>
+                        </div>
+
+                       <div class="mb-3">
+                            <label style=" font-size: 1rem; color: #69727D" class="form-label">Número de Tarjeta</label>
+                            <input type="text" class="form-control py-2 rounded-pill" id="numeroTarjeta" 
+                                    maxlength="19"
+                                   oninput="formatearNumeroTarjeta(this)">
+                            <div class="invalid-feedback" id="errorNumero"></div>
+                            
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label style=" font-size: 1rem; color: #69727D" class="form-label">Fecha Expiración (MM/AA)</label>
+                                <input type="text" class="form-control py-2 rounded-pill" id="fechaExpiracion" 
+                                       placeholder="12/25" maxlength="5"
+                                       >
+                                <div class="invalid-feedback" id="errorFecha"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label style=" font-size: 1rem; color: #69727D" class="form-label">CVV</label>
+                                <input type="password" class="form-control py-2 rounded-pill" id="cvvTarjeta" 
+                                       placeholder="123" maxlength="4"
+                                       oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                <div class="invalid-feedback" id="errorCVV"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6" style="padding: 2rem">
+    <div class="card"  style="border: none" >
+        <div class="card-header" style="background-color:White">
+            <h6 class="mb-0" style="text-align: left;color:#8E1010 ;font-size: 1.3rem;font-weight: bold;margin-top:2rem; margin-bottom:2rem">Artículos Seleccionados</h6>
+        </div>
+        <div class="card-body">
+            @if (Model.TbItemCarrito != null && Model.TbItemCarrito.Any())
+            {
+                @foreach (var item in Model.TbItemCarrito)
+                {
+                    var producto = item.IdProductoNavigation;
+                    if (producto != null)
+                    {
+                        var imagenPrincipal = producto.TbImagenProducto?.FirstOrDefault(i => i.EsPrincipal == true) 
+                                             ?? producto.TbImagenProducto?.FirstOrDefault();
+
+                        <div class="row mb-3 align-items-center border-bottom pb-3" id="item-@item.IdItem">
+                            <div class="col-2">
+                                @if (imagenPrincipal?.UrlImagen != null)
+                                {
+                                     <img src="data:image/jpeg;base64,@Convert.ToBase64String(imagenPrincipal.UrlImagen)" 
+                                     alt="@producto.NombreProducto" 
+                                     class="img-fluid rounded" 
+                                     style="max-height: 100px; width: auto;" />
+                                }
+                                else
+                                {
+                                    <img src="~/img/default-product.jpg" alt="Imagen no disponible" class="img-fluid rounded" />
+                                }
+                            </div>
+                            <div class="col-6"> 
+                                <h6 style="font-weight: bold; font-size: 1rem; color: #69727D">@producto.NombreProducto</h6>
+                                <div class="d-flex justify-content-between">
+                                    <span style=" font-size: 1rem">Precio: ₡@producto.Precio.ToString("N2")</span>
+                                    @if (item.Descuento.HasValue && item.Descuento > 0)
+                                    {
+                                        <span class="text-danger">
+                                            Descuento: @((item.Descuento.Value * 100).ToString("0"))%
+                                        </span>
+                                    }
+                                </div>
+                               <div class="input-group mt-2">
+   
+                                <input type="number" class="form-control py-2 rounded-pill form-control-sm text-center" 
+                                       style="max-width: 120px;"
+                                       value="@item.Cantidad" min="1" max="@producto.Stock"
+                                       id="cantidad-@item.IdItem" 
+                                       onchange="actualizarCantidadInput(@item.IdItem)" />
+                            </div>
+                            </div>
+                           <div class="col-3 text-end">
+                        <h6>₡@((item.PrecioUnitario * item.Cantidad * (1 - (item.Descuento ?? 0))).ToString("N2"))</h6>
+                        <button class="btn btn-danger btn-sm mt-2" 
+                                onclick="eliminarItem(@item.IdItem)" 
+                                title="Eliminar producto">
+                            <i class="ri-delete-bin-4-line"></i>
+                        </button>
+                        </div>
+                        </div>
+                    }
+                }
+
+                <!-- Resumen de compra -->
+                
+                    var subtotal = Model.TbItemCarrito.Sum(i => i.PrecioUnitario * i.Cantidad);
+                    var descuentos = Model.TbItemCarrito.Sum(i => i.PrecioUnitario * i.Cantidad * (i.Descuento ?? 0));
+                    var iva = (subtotal - descuentos) * 0.13m;
+                    var total = subtotal - descuentos + iva;
+                
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between mb-2" >
+                        <span style="font-weight: bold; font-size: 1rem; color: #69727D">Subtotal:</span>
+                        <span style="font-weight: bold; font-size: 1rem; color: #F84241" id="subtotal">₡@subtotal.ToString("N2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="font-weight: bold; font-size: 1rem; color: #69727D">Descuentos:</span>
+                        <span id="descuentos" class="text-danger">-₡@descuentos.ToString("N2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="font-weight: bold; font-size: 1rem; color: #69727D">IVA 13%:</span>
+                        <span id="iva">₡@iva.ToString("N2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between ">
+                        <span style="font-weight: bold; font-size: 1rem; color: #69727D">Total:</span>
+                        <span style="font-weight: bold; font-size: 1rem; color: #F84241" id="total">₡@total.ToString("N2")</span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert" style="font-weight: bold; font-size: 1rem; color: #69727D">
+                 seleccionar un producto
+                </div>
+            }
+        </div>
+         <button class="btn btn-outline-dark w-100 mt-3" id="btnFinalizarCompra">Finalizar Compra</button>
+    </div>
+</div>
+
+    </div>
+</div>
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+   
+    <script>
+    // Función para mostrar mensajes
+    function mostrarMensaje(mensaje, esExito) {
+        Toastify({
+            text: mensaje,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: esExito ? 
+                "#F84241" : 
+                "#F84241",
+        }).showToast();
+    }
+   
+    // Función para formatear el número de tarjeta con espacios
+function formatearNumeroTarjeta(input) {
+    // Remover todo excepto números
+    let value = input.value.replace(/\D/g, '');
+    
+    // Agregar espacios cada 4 dígitos
+    value = value.replace(/(\d{4})/g, '$1 ').trim();
+    
+    // Limitar a 19 caracteres (16 dígitos + 3 espacios)
+    input.value = value.substring(0, 19);
+}
+
+    // Actualizar cantidad 
+    async function actualizarCantidad(itemId, cambio) {
+        const input = document.getElementById(`cantidad-${itemId}`);
+        let nuevaCantidad = parseInt(input.value) + cambio;
+        
+        if (nuevaCantidad < 1) return;
+        
+        input.value = nuevaCantidad;
+        await actualizarItemCarrito(itemId, nuevaCantidad);
+        location.reload(); 
+    }
+
+    async function actualizarCantidadInput(itemId) {
+        const input = document.getElementById(`cantidad-${itemId}`);
+        await actualizarItemCarrito(itemId, parseInt(input.value));
+        location.reload(); 
+    }
+
+    async function actualizarItemCarrito(itemId, cantidad) {
+        try {
+            const response = await fetch(`/Carrito/ActualizarCantidad?idItem=${itemId}&cantidad=${cantidad}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            });
+            
+            if (!response.ok) {
+                throw new Error('Error al actualizar cantidad');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            mostrarMensaje("Error al actualizar cantidad: " + error.message, false);
+        }
+    }
+
+    // Eliminar item
+    async function eliminarItem(itemId) {
+       
+
+        try {
+            const response = await fetch(`/Carrito/EliminarItem?idItem=${itemId}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            });
+
+            if (response.ok) {
+                location.reload(); 
+            } else {
+                throw new Error('Error al eliminar el producto');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            mostrarMensaje("Error al eliminar producto: " + error.message, false);
+        }
+    }
+
+    // Mostrar/ocultar formulario de tarjeta
+    function toggleFormularioTarjeta() {
+        const metodoPago = document.querySelector('input[name="metodoPago"]:checked').value;
+        document.getElementById('formularioTarjeta').style.display = 
+            metodoPago === '1' ? 'block' : 'none';
+    }
+
+  // Validación  de tarjeta
+function validarTarjeta() {
+    const titular = document.getElementById('titularTarjeta').value;
+    let numero = document.getElementById('numeroTarjeta').value;
+    const fecha = document.getElementById('fechaExpiracion').value;
+    const cvv = document.getElementById('cvvTarjeta').value;
+
+    // Quitar espacios para validación
+    numero = numero.replace(/\s/g, '');
+
+    if (!titular || !numero || !fecha || !cvv) {
+        mostrarMensaje("Datos de la tarjeta incompleto", false);
+        return false;
+    }
+
+    // Validar que tenga exactamente 16 dígitos
+    if (numero.length !== 16) {
+        mostrarMensaje("El número de tarjeta debe tener 16 dígitos", false);
+        return false;
+    }
+
+    return true;
+}
+
+// Finalizar compra
+async function finalizarCompra() {
+    const metodoPago = document.querySelector('input[name="metodoPago"]:checked').value;
+    const direccionExacta = document.getElementById('direccionExacta').value;
+    
+    if (!direccionExacta) {
+        mostrarMensaje("Dirección incompleta", false);
+        return;
+    }
+
+  
+    if (metodoPago === '1' && !validarTarjeta()) {
+        return;
+    }
+
+    try {
+        const formData = new FormData();
+        formData.append('direccion', direccionExacta);
+        formData.append('metodoPago', metodoPago);
+
+        // Solo agregar datos de tarjeta si se seleccionó ese método
+        if (metodoPago === '1') {
+            // QUITAR ESPACIOS del número de tarjeta antes de enviar
+            const numeroTarjetaLimpio = document.getElementById('numeroTarjeta').value.replace(/\s/g, '');
+            
+            formData.append('datosTarjeta.Titular', document.getElementById('titularTarjeta').value);
+            formData.append('datosTarjeta.NumeroTarjeta', numeroTarjetaLimpio);
+            formData.append('datosTarjeta.FechaExpiracion', document.getElementById('fechaExpiracion').value);
+            formData.append('datosTarjeta.CVV', document.getElementById('cvvTarjeta').value);
+        }
+
+        const response = await fetch('/Carrito/CrearCompra', {
+            method: 'POST',
+            headers: {
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+            },
+            body: formData
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+            // MOSTRAR MENSAJE DE ÉXITO PRIMERO
+            mostrarMensaje(result.message || "¡Gracias por su compra!", true);
+            
+           
+            setTimeout(() => {
+                window.location.href = '/Carrito/Index';
+            }, 3000);
+            
+        } else {
+            mostrarMensaje(result.message || 'Error al procesar la compra', false);
+        }
+    } catch (error) {
+        mostrarMensaje('Error de conexión: ' + error.message, false);
+    }
+}
+
+   
+
+    // Inicializar al cargar la página
+    document.addEventListener('DOMContentLoaded', function() {
+        // Configurar eventos para método de pago
+        document.querySelectorAll('input[name="metodoPago"]').forEach(radio => {
+            radio.addEventListener('change', toggleFormularioTarjeta);
+        });
+        
+        // Mostrar/ocultar formulario según selección inicial
+        toggleFormularioTarjeta();
+        
+        // Asignar evento al botón de compra
+        document.getElementById('btnFinalizarCompra').addEventListener('click', finalizarCompra);
+    });
+    </script>
+}

@@ -1,0 +1,191 @@
+﻿
+@model SistemaLibreria.Application.DTOs.ProductoDTO
+
+@section Estilos{
+    <link rel="stylesheet" href="~/Cliente/css/stylesAnimation.css">
+     <link rel="stylesheet" href="~/Cliente/css/productos.css">
+ 
+    }
+
+
+<div class="container" style="background-color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom:5rem">
+    <div style="position: relative; width: 100vw; height: 400px; background: url('/Cliente/assets/slider4.jpg'); background-size: cover; background-position: center; overflow: hidden">
+       <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: url('/Cliente/assets/wave.png'); background-size: 1000px 100px; animation: animate1 40s linear infinite; z-index: 1"></div>
+       <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: url('/Cliente/assets/wave.png'); background-size: 1000px 100px; animation: animate1 25s linear infinite; z-index: 2; opacity: 0.7"></div>
+       <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: url('/Cliente/assets/wave.png'); background-size: 1000px 100px; animation: animate1 20s linear infinite; z-index: 3; opacity: 0.5"></div>   
+    </div>
+
+    <h2  style="text-align: left;color: #8E1010;font-size: 1.5rem;font-weight: bold;margin-top:2rem; margin-bottom:2rem">Mantenimiento Libros</h2>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+    
+    <form asp-action="Editar" method="post" asp-antiforgery="true" enctype="multipart/form-data" style="width: 90%">
+        
+        <input type="hidden" asp-for="IdProducto" />
+
+        <div class="row" >
+           
+            <div class="col-md-6 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Nombre Producto</label>
+                    <input class="form-control py-2 rounded-pill" asp-for="NombreProducto" required />
+                    <span asp-validation-for="NombreProducto" class="text-danger"></span>
+                </div>
+            </div>
+            
+            
+            <div class="col-md-3 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Precio</label>
+                    <input type="number" min="1000" class="form-control py-2 rounded-pill" asp-for="Precio" required
+                     oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
+                    <span asp-validation-for="Precio" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Cantidad</label>
+                    <input type="number" min="1" class="form-control py-2 rounded-pill" asp-for="Stock" required 
+                     oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
+                    <span asp-validation-for="Stock" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <div class="col-md-2 mb-3">
+            <div class="form-group">
+                <label class="control-label">Estado</label>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="Activo" value="true" checked>
+                    <label class="form-check-label">Activo</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="Activo" value="false">
+                    <label class="form-check-label">Inactivo</label>
+                </div>
+                <span asp-validation-for="Activo" class="text-danger"></span>
+            </div>
+        </div>
+            <!-- Selecccion subCategoria -->
+    <div class="col-md-4 mb-3">
+    <div class="form-group">
+        <label class="control-label">Subcategoría</label>
+        <select asp-for="IdSubCategoria" class="form-control py-2 rounded-pill" required>
+            @if (ViewBag.ListSubCategorias != null)
+            {
+                foreach (var subcat in ViewBag.ListSubCategorias)
+                {
+                    <option value="@subcat.IdSubCategoria" 
+                            selected="@(subcat.IdSubCategoria == Model.IdSubCategoria)">
+                        @subcat.NombreSub
+                    </option>
+                }
+            }
+            else
+            {
+                <option value="">-- Cargando subcategorías --</option>
+            }
+        </select>
+        <span asp-validation-for="IdSubCategoria" class="text-danger"></span>
+    </div>
+</div>
+            
+                 <!-- Seleccion de Etiquetas -->
+                 <div class="col-md-4 mb-3">
+                 <div class="dropdown">
+                 <label class="control-label">Etiquetas</label>
+                <button class="form-control text-start dropdown-toggle py-2 rounded-pill" type="button" 
+                        id="dropdownEtiquetas" data-bs-toggle="dropdown" 
+                        aria-expanded="false">
+                        Etiquetas
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="dropdownEtiquetas" style="width:100%">
+                    @foreach (var etiqueta in ViewBag.ListEtiquetas)
+                    {
+                        <li class="ps-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" 
+                                       name="selectedEtiquetas" 
+                                       value="@etiqueta.IdCategoriaEtiqueta"
+                                       id="etiqueta_@etiqueta.IdCategoriaEtiqueta"
+                                       @(ViewBag.EtiquetasSeleccionadas != null && ViewBag.EtiquetasSeleccionadas.Contains(etiqueta.IdCategoriaEtiqueta) ? "checked" : "")>
+                                <label class="form-check-label" for="etiqueta_@etiqueta.IdCategoriaEtiqueta">
+                                    @etiqueta.NombreEtiqueta
+                                </label>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+            </div>
+             <div class="col-md-12 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Descripción</label>
+                    <textarea class="form-control py-2 rounded-pill" asp-for="Descripcion" required></textarea>
+                    <span asp-validation-for="Descripcion" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <div class="form-group">
+                    <label class="control-label"></label>
+                    <input type="file" id="imageUpload" name="imageFiles" multiple />
+                    
+                    <div class="image-preview-container" id="imagePreviewContainer"></div>
+        
+                </div>
+            </div>
+
+
+  
+            <!--  Producto -->
+            <div class="col-md-12 mt-4">
+                <button type="submit" class="btn" style="
+                color: white; 
+                font-size: 12px;
+                font-weight: 500;
+                padding: 10px 24px;
+                border: none;
+                border-radius: 15px;
+                background:#F84241;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                transition: all 0.3s ease;
+                cursor: pointer;">
+                Editar Producto
+            </button>
+            </div>
+        </div>
+    </form>
+    <section class="productos-container">
+      <div class="productos-grid">
+        @foreach (var producto in Model.TbImagenProducto)
+        {
+            <div class="producto-card">
+                <div class="img-container">
+                   
+                        <img src="data:image/jpeg;base64,@Convert.ToBase64String(producto.UrlImagen)" draggable="false"
+                             alt="imagen" class="producto-imagen" />
+                        
+                </div>
+
+                 <div class="p-2">
+               
+                    <form asp-action="EliminarImagen" method="post" asp-antiforgery="true">
+                        <input type="hidden" name="IdProducto" value="@Model.IdProducto" />
+                        <input type="hidden" name="IdImagen" value="@producto.IdImagen" />
+                        <button type="submit" class="btn  action-btn" style="border-radius: 15px; background: #F84241; color: white; padding: 10px 24px;border: none; transition: all 0.3s ease;font-size: 12px;font-weight: 500;">
+                            Eliminar
+                        </button>
+                    </form>
+            </div>
+            </div>
+        }
+    </div>
+
+    </section>
+
+</div>

@@ -1,0 +1,170 @@
+﻿@model SistemaLibreria.Application.DTOs.UsuarioDTO
+@{
+    ViewData["Title"] = "Registro de Usuario";
+}
+
+<div class="container d-flex justify-content-center align-items-center"  style="margin-top:2rem; padding: 5rem;">
+    <div style="width: 100%; max-width: 450px;">
+        <!-- Imagen circular -->
+        <div class="text-center mb-4">
+            <div class="mx-auto rounded-circle overflow-hidden" style="
+                width: 130px; 
+                height: 130px; 
+                background-color: #f5f5f5;
+                margin-bottom: 1.5rem;">
+                <img src="~/Cliente/assets/icono.png" alt="Logo" 
+                     style="width: 100%; height: 100%; object-fit: cover;" />
+            </div>
+            <h2 class="mb-3" style="font-weight: 600;font-size:1.3rem ">Nuevos clientes</h2>
+        </div>
+        
+        <form method="post" asp-action="Create" asp-controller="Usuario" id="userForm">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label asp-for="NombreUsuario" class="form-label text-muted small">Nombre</label>
+                <input asp-for="NombreUsuario" class="form-control py-2 rounded-pill" 
+                       placeholder="Ingrese su nombre completo" 
+                       pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+" 
+                       title="Solo se permiten letras y espacios"
+                       style="border-radius: 50px !important;" />
+                <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Correo" class="form-label text-muted small">Correo electrónico</label>
+                <input asp-for="Correo" class="form-control py-2 rounded-pill" 
+                       placeholder="Ingrese su correo electrónico" 
+                       type="email"
+                       style="border-radius: 50px !important;" />
+                <span asp-validation-for="Correo" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Contrasena" class="form-label text-muted small">Contraseña</label>
+                <input asp-for="Contrasena" class="form-control py-2 rounded-pill" 
+                       placeholder="Ingrese su contraseña" 
+                       type="password" 
+                       minlength="6"
+                       style="border-radius: 50px !important;" />
+                <small class="form-text text-muted">Mínimo 6 caracteres</small>
+                <span asp-validation-for="Contrasena" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Telefono" class="form-label text-muted small">Teléfono</label>
+                <input asp-for="Telefono" class="form-control py-2 rounded-pill" 
+                       placeholder="Ingrese su número telefónico" 
+                       pattern="\d+" 
+                       title="Solo se permiten números" 
+                       inputmode="numeric"
+                       style="border-radius: 50px !important;" />
+                <span asp-validation-for="Telefono" class="text-danger small"></span>
+            </div>
+            
+            <div class="mb-4">
+                <label asp-for="Pais" class="form-label text-muted small">País</label>
+                @Html.DropDownList("Pais", (SelectList)ViewBag.Paises, "Seleccione un país", new { 
+                    @class = "form-select py-2 rounded-pill",
+                    style = "border-radius: 50px !important;"
+                })
+                <span asp-validation-for="Pais" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-dark w-100 py-2 mt-3 fw-bold rounded-pill" 
+                    style="border-radius: 50px !important; background: #F84241; color: white">
+                Registrarse
+            </button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top">
+            <span class="text-muted">¿Ya tienes una cuenta?</span>
+            <a href="@Url.Action("Index", "Login")" class="text-decoration-none fw-bold ms-1">Iniciar sesión</a>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Modal de Error  -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-danger text-white border-0">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                    <h5 class="modal-title fs-4" id="errorModalLabel">Error en el registro</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <p class="fs-5" id="errorMessage"></p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Entendido</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Validación cliente para teléfono (solo números)
+            $('#Telefono').on('input', function () {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+
+            // Validación cliente para nombre (solo letras)
+            $('#NombreUsuario').on('input', function () {
+                this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '');
+            });
+
+            // Mostrar modal de error si hay mensaje
+            @if (ViewBag.ErrorMessage != null)
+            {
+                <text>
+                $('#errorMessage').text('@Html.Raw(ViewBag.ErrorMessage)');
+                $('#errorModal').modal('show');
+                </text>
+            }
+
+            // Mostrar modal de éxito si hay mensaje y redirigir
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <text>
+                $('#successMessage').text('@TempData["SuccessMessage"]');
+                $('#successModal').modal('show');
+                
+                // Redirigir después de 5 segundos
+                setTimeout(function() {
+                    window.location.href = '@Url.Action("Index", "Login")';
+                }, 8000);
+                </text>
+            }
+        });
+    </script>
+}
+
+<style>
+    .form-control, .form-select {
+        border: 1px solid #ddd;
+        padding: 0.5rem 1rem;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #333;
+        box-shadow: 0 0 0 0.2rem rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-dark {
+        background-color: #333;
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-dark:hover {
+        background-color: #222;
+        transform: translateY(-2px);
+    }
+</style>

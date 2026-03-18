@@ -1,0 +1,137 @@
+﻿@model IEnumerable<SistemaLibreria.Application.DTOs.CategoriaDTO>
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+@section Estilos{
+     <link rel="stylesheet" href="~/Cliente/css/main.css">  
+     <link rel="stylesheet" href="~/Cliente/css/style2.css">
+}
+
+<main role="main">
+     <div class="carousel"  style="100vw">
+
+        <div class="list">
+
+            <div class="item" style="background-image: url('/Cliente/assets/slider1.jpg');">
+                <div class="content">
+                    <div class="title">Libros</div>
+                    <div class="name">Colecciones de Libros</div>
+                    <div class="des">Descubre libros maravillosos para todos los gustos con joyas literarias.</div>
+                    <div class="btn">
+                        <button>Ver más</button>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="item" style="background-image: url('/Cliente/assets/slider2.jpg');">
+                
+                <div class="content">
+                    <div class="title">OFERTA ESPECIAL</div>
+                    <div class="name">Descuentos %</div>
+                    <div class="des">Descubre los descuentos, en tiempos limitados.Obras exclusivos en obras clásicas para nuestros lectores.</div>
+                    <div class="btn">
+                        <button>Ver más</button>
+                        
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="item" style="background-image: url('/Cliente/assets/slider3.jpg');">
+
+                <div class="content">
+                    <div class="title">Nuevo</div>
+                    <div class="name">NUEVOS LANZAMIENTOS</div>
+                    <div class="des">Los libros más esperados del año ya están aquí. Sé el primero en disfrutar de estas nuevas historias.</div>
+                    <div class="btn">
+                        <button>Ver más</button>
+                       
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="item" style="background-image: url('/Cliente/assets/slider5.png');">
+                
+                <div class="content">
+                    <div class="title">Infantil</div>
+                    <div class="name">Cuentos Infantiles</div>
+                    <div class="des">Contamos con cuentos infantiles transmiten valores positivos y enseñanzas morales que ayudan a los niños a crecer y desarrollarse. </div>
+                    <div class="btn">
+                        <button>Ver más</button>
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--next prev button-->
+        <div class="arrows">
+            <button class="prev"><</button>
+            <button class="next">></button>
+        </div>
+
+        <!-- time running -->
+        <div class="timeRunning"></div>
+
+    </div>
+    </main>
+    <section class="cate">
+    <div class="categorias-header">
+    <h2 class="categorias-titulo">Categorías</h2>
+  </div>
+    <!--Seccion Productos x categoria-->
+     @foreach (var item in Model)
+      {
+        <div class="slider-container">
+        <h3 class="slider-title">@item.NombreCategoria</h3>
+            <div class="slider">
+                <div class="form">
+                    
+                    @foreach (var sub in item.TbSubCategoria)
+                    {
+                        @foreach (var producto in sub.TbProducto)
+                    {
+                        <div class="item">
+                            <div class="content">
+                                <!-- Imagen principal del producto -->
+                                    @{
+                                        var imagenCentral = producto.TbImagenProducto.FirstOrDefault(i => i.EsPrincipal == true) ??
+                                        producto.TbImagenProducto.FirstOrDefault();
+                                    }
+
+                                    @if (imagenCentral?.UrlImagen != null)
+                                    {
+                                        <img src="data:image/jpeg;base64,@Convert.ToBase64String(imagenCentral.UrlImagen)"
+                                             alt="@producto.NombreProducto" class="producto-imagen" />
+                                    }
+                                    else
+                                    {
+                                        <img src="~/img/default-product.jpg" alt="Imagen no disponible" class="producto-imagen" />
+                                    }
+                                <div class="des">
+                                   <div class="product-info">
+                                    <div class="product-name" >@producto.NombreProducto</div>
+                                    <div class="product-prices">
+                                        <span class="original-price" style=" color: black; font-size: 0.8rem; text-decoration: none">₡@producto.Precio.ToString("N2")</span>
+                                    </div>
+                                </div>
+                                    <a class="btn btn-details" asp-controller="Producto" asp-action="Details" asp-route-id="@producto.IdProducto">Ver detalle</a>
+                                </div>
+                            </div>
+                        </div>
+                    }}
+                </div>
+            </div>
+        
+    </div>
+    }
+    </section>
+ 
+
+@section Scripts {
+   <script src="~/Cliente/js/scripts.js"></script>
+   <script src="~/Cliente/js/app.js"></script>
+}

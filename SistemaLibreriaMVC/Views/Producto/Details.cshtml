@@ -1,0 +1,333 @@
+﻿@model SistemaLibreria.Application.DTOs.ProductoDTO
+
+@section Estilos{
+    
+     <link rel="stylesheet" href="~/Cliente/css/style2.css">
+     <link rel="stylesheet" href="~/Cliente/css/stylesResena.css">
+}
+@Html.AntiForgeryToken()
+
+<section class="py-5">
+    <div class="container px-4 px-lg-6 my-3">
+        <div class="row gx-6 gx-lg-5 align-items-center">
+            <div class="col-md-4">
+                @if (Model.TbImagenProducto != null && Model.TbImagenProducto.Count > 0)
+                {
+                    <!-- Imagen principal -->
+                        var imagenCentral =  Model.TbImagenProducto.FirstOrDefault(i => i.EsPrincipal == true) ?? 
+                                            Model.TbImagenProducto.FirstOrDefault();
+
+                    <div class="row mt-5">
+                        <div class="col-12">
+                            <!-- Imagen grande -->
+                            <div class="text-center mb-3" style="height: 400px;">
+                                <img id="mainImage" 
+                                     src="data:image/jpeg;base64,@Convert.ToBase64String(imagenCentral.UrlImagen)" 
+                                     alt="@Model.NombreProducto"
+                                     style="max-height: 100%; max-width: 100%; object-fit: contain;" />
+                            </div>
+                            
+                            <!-- array de imagenes -->
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                @foreach (var imagen in Model.TbImagenProducto)
+                                {
+                                    <div style="width: 80px; height: 80px; cursor: pointer;">
+                                        <img src="data:image/jpeg;base64,@Convert.ToBase64String(imagen.UrlImagen)" 
+                                             alt="Miniatura"
+                                             style="width: 100%; height: 100%; object-fit: cover;"
+                                             onclick="document.getElementById('mainImage').src = this.src" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center mb-3" style="height: 400px;">
+                        <img src="~/img/default-product.jpg" 
+                             alt="Imagen no disponible"
+                             style="max-height: 100%; max-width: 100%; object-fit: contain;" />
+                    </div>
+                }
+            </div>
+            <div class="col-md-8">
+                 <!-- Etiquetas -->
+                <div class="mt-2">
+                         @foreach (var etiqueta in Model.TbEtiquetaProducto)  
+                        {
+                            <span class="badge mb-2" style="color:#5F99B9;font-size:1rem ">@etiqueta.IdCategoriaEtiquetaNavigation?.NombreEtiqueta.ToString()</span>
+                        }   
+                </div>
+
+                <h1 class="display-5 fw-bolder" style="font-size: 1.8rem;color:black;font-weight: bold">@Model.NombreProducto</h1>
+                
+                @if (Model.IdSubCategoriaNavigation != null)
+                {
+                    <span class="badge mb-2" style="background: #5F99B9; color: white">@Model.IdSubCategoriaNavigation.NombreSub</span>
+                }
+                
+                @if (Model.Stock > 0)
+                {
+                    <span class=" mb-3" style="color: black, font-size: 0.8rem, font-weight: bold">En stock</span>
+                }
+                else
+                {
+                    <span class="mb-2" style="color: black, font-size: 0.8rem,font-weight: bold">Agotado</span>
+                }
+  
+                @{
+                    // Obtener descuentos del producto
+                    var descuentosProducto = Model.TbPromocionProducto?
+                        .Where(p => p.IdPromocionNavigation != null &&
+                                   p.IdPromocionNavigation.FechaInicio <= DateTime.Now &&
+                                   p.IdPromocionNavigation.FechaFin >= DateTime.Now)
+                        .Select(p => p.IdPromocionNavigation.Descuento)
+                        .ToList() ?? new List<decimal>();
+
+                    // Obtener descuentos por categoría
+                    var descuentosCategoria = Model.IdSubCategoriaNavigation?.IdCategoriaNavigation?.TbPromocionCategoria?
+                        .Where(p => p.IdPromocionNavigation != null &&
+                                   p.IdPromocionNavigation.FechaInicio <= DateTime.Now &&
+                                   p.IdPromocionNavigation.FechaFin >= DateTime.Now)
+                        .Select(p => p.IdPromocionNavigation.Descuento)
+                        .ToList() ?? new List<decimal>();
+
+                    // Combinar todos los descuentos
+                    var todosDescuentos = descuentosProducto.Concat(descuentosCategoria).ToList();
+                    var descuentoTotal = todosDescuentos.Sum();
+                    var precioFinal = Model.Precio * (1 - descuentoTotal);
+                }
+
+              @if(todosDescuentos.Any())
+                {
+                    <div class="fs-5 mb-3">
+                        
+        
+                        @foreach(var descuento in descuentosProducto)
+                        {
+                            <div class="badge  me-1" style=" background:#F84241; border-radius: 20px; padding: 0.35em 0.65em; font-size: 0.8rem;">
+                                -@((descuento * 100).ToString("0"))% 
+                            </div>
+                        }
+                    
+                        @foreach(var descuento in descuentosCategoria)
+                        {
+                            <div class="badge text-white me-1" style=" background:#F84241 ;border-radius: 20px; padding: 0.35em 0.65em; font-size: 0.8rem;">
+                                -@((descuento * 100).ToString("0"))% Categoria
+                            </div>
+                        }
+                        <br>
+                        <div class="mt-2">
+                            <div style="color:black; font-size: 0.8rem; font-weight: bold">Descuento total: @((descuentoTotal * 100).ToString("0"))%</div>
+                        </div>
+                        
+                        <span style="text-decoration: line-through; color: #DEDEDF;">₡@Model.Precio.ToString("N2")</span>
+                        <span class="discounted-price" style="color: #F84241; font-weight: bold">₡@precioFinal.ToString("N2")</span>
+        
+                        
+                    </div>
+                }
+                else
+                {
+                    <div class="fs-5 mb-3">
+                        <span style="color: black; font-weight: bold">₡@Model.Precio.ToString("N2")</span>
+                    </div>
+                }
+                
+               
+
+               @if (User.Identity.IsAuthenticated)
+                {
+                    <div class="d-flex mb-5 align-items-center">
+                        <input type="number" id="cantidadProducto" value="1" min="1" max="@Model.Stock" 
+                               class="form-control me-2" style="width: 80px;" />
+        
+                       <button class="btn btn-outline-dark flex-shrink-0" type="button" id="btnAgregarCarrito"
+                            data-producto-id="@Model.IdProducto" 
+                            data-descuento="@descuentoTotal"
+                            data-stock="@Model.Stock">
+                        <i class="bi-cart-fill me-1"></i> Añadir al carrito
+                    </button>
+               </div>
+                }
+                else
+                {
+                    <div class="d-flex mb-5">
+                        <input type="number" value="1" min="1" max="@Model.Stock" 
+                               class="form-control me-2" style="width: 80px;" disabled />
+        
+                        <a href="@Url.Action("Index", "Login")" class="btn btn-outline-dark flex-shrink-0">
+                            <i class="bi-cart-fill me-1"></i> Inicia sesión para comprar
+                        </a>
+                    </div>
+                }
+                <p class="lead" style="color:black">@Model.Descripcion</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+                <!-- Sección de Reseñas -->
+                <section class="py-4" style="padding: 1rem">
+                    <div class="container">
+                        <div class="row">
+                            <!-- Formulario de Reseña -->
+                           <div class="col-md-6">
+                    <div class="comments-section">
+                        <div class="comment-form-container">
+                            <div class="comment-input-area">
+                                <form asp-action="CrearResena" method="post" asp-antiforgery="true">
+                                    <input type="hidden" name="idProducto" value="@Model.IdProducto" />
+                    
+                                    @if (User.Identity.IsAuthenticated)
+                                    {
+                                        <input type="hidden" name="resenaDto.IdUsuario" value="@User.FindFirst("UserId")?.Value" />
+                                        <input type="hidden" name="resenaDto.NombreUsuario" value="@User.Identity.Name" />
+                        
+                                        <div class="user-info">
+                                            <span class="username">@User.Identity.Name</span>
+                                            <span class="comment-date">@DateTime.Now.ToString("dd/MM/yyyy")</span>
+                                        </div>
+                        
+                                        <div class="rating-container">
+                                            <label style="color: black; font-size: 0.8rem;">Tu puntuación:</label>
+                                            <div class="star-rating">
+                                                <input type="hidden" name="resenaDto.Valoracion" id="valoracion-input" value="0" required />
+                                                <i class="bi bi-star-fill star" data-value="1"></i>
+                                                <i class="bi bi-star-fill star" data-value="2"></i>
+                                                <i class="bi bi-star-fill star" data-value="3"></i>
+                                                <i class="bi bi-star-fill star" data-value="4"></i>
+                                                <i class="bi bi-star-fill star" data-value="5"></i>
+                                            </div>
+                                        </div>
+                        
+                                        <textarea name="resenaDto.Comentario" class="comment-textarea" placeholder="Tu comentario..." required></textarea>
+                        
+                                        <div class="comment-actions">
+                                            <button type="submit" class="submit-button">Enviar</button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-info mb-3">
+                                            <a href="@Url.Action("Index", "Login")" class="btn btn-primary">Inicia sesión</a> para dejar una reseña.
+                                        </div>
+                                        <textarea class="comment-textarea" placeholder="Debes iniciar sesión para comentar" disabled></textarea>
+                                        <div class="comment-actions">
+                                            <button type="button" class="submit-button" disabled>Enviar</button>
+                                        </div>
+                                    }
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+            <!-- Listado de Reseñas -->
+            <div class="col-md-5">
+                @if (Model.TbResena != null && Model.TbResena.Any())
+                {
+                    <h5 style="color: black; font-weight: bold; margin-bottom: 20px; font-size: 1.3rem">Reseñas de clientes</h5>
+                    
+                    foreach(var resena in Model.TbResena.OrderByDescending(r => r.FechaCreacion))
+                    {
+                        <div class="comment-item">
+                            <div class="commenter-avatar" style="background-color: #@(resena.IdUsuarioNavigation?.NombreUsuario?.GetHashCode().ToString("X").Substring(0, 6) ?? "5F99B9")">
+                                @resena.IdUsuarioNavigation?.NombreUsuario?.Substring(0, 1).ToUpper() 
+                            </div>
+                            <div class="comment-content">
+                                <div class="comment-header">
+                                    <span class="commenter-name">@(resena.IdUsuarioNavigation?.NombreUsuario ?? "Usuario desconocido")</span>
+                                    <span class="comment-time">@resena.FechaCreacion?.ToString("dd MMM yyyy")</span>
+                                </div>
+                               
+                                <div class="comment-rating">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="bi bi-star-fill @(i <= resena.Valoracion ? "active" : "inactive")"></i>
+                                    }
+                                </div>
+                                <div class="comment-text">@resena.Comentario</div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-chat-square-text" style="font-size: 2rem; color: #5F99B9;"></i>
+                        <p class="mt-2" style="color: #5F99B9;">No hay reseñas todavía</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sección para productos rellacionados -->
+@using SistemaLibreria.Application.DTOs
+
+@{
+    var productosRelacionados = ViewBag.ProductosRelacionados as List<ProductoDTO> ?? new List<ProductoDTO>();
+}
+
+@if (productosRelacionados.Any())
+{
+    <section class="cate" style="margin-top: 20px; padding-top: 10px; background:#FAFAFA">
+         <div class="categorias-header" style="margin-top: 20px; padding-top: 10px; background:#FAFAFA">
+        <h2 class="categorias-titulo" style="color: black; border-bottom: none; padding-top: 10px; margin-top: 0; font-size: 1.3rem">
+            Productos Relacionados
+        </h2>
+    </div>
+        <div class="slider-container" style="background:#FAFAFA">
+            <div class="slider">
+                <div class="form">
+                    @foreach (var producto in productosRelacionados)
+                    {
+                        <div class="item">
+                            <div class="content">
+                                @{
+                                    var imagenes = producto.TbImagenProducto as List<ImagenProductoDTO> ?? new List<ImagenProductoDTO>();
+                                    var imagenCentral = imagenes.FirstOrDefault(i => i.EsPrincipal) ?? imagenes.FirstOrDefault();
+                                }
+
+                                @if (imagenCentral?.UrlImagen != null)
+                                {
+                                    <img src="data:image/jpeg;base64,@Convert.ToBase64String(imagenCentral.UrlImagen)"
+                                         alt="@producto.NombreProducto" class="producto-imagen" />
+                                }
+                                else
+                                {
+                                    <img src="~/img/default-product.jpg" alt="Imagen no disponible" class="producto-imagen" />
+                                }
+                                <div class="des">
+                                    <div class="product-info">
+                                        <div class="product-name">@producto.NombreProducto</div>
+                                        <div class="product-prices">
+                                            <span class="original-price" style="color: black; font-size: 0.8rem; text-decoration: none">₡@producto.Precio.ToString("N2")</span>
+                                        </div>
+                                    </div>
+                                    <a class="btn btn-details" asp-controller="Producto" asp-action="Details" asp-route-id="@producto.IdProducto">Ver detalle</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Agregar Toastify para notificaciones -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    
+    <script src="~/Cliente/js/app.js"></script>
+    <script src="~/Cliente/js/acriptsStar.js"></script>
+    <script src="~/Cliente/js/carrito.js"></script>
+}
+

@@ -1,0 +1,119 @@
+﻿@model SistemaLibreria.Application.DTOs.PromocionProductoDTO
+
+@{
+    ViewData["Title"] = "Detalles de Promoción";
+    Layout = "~/Views/Shared/_ClienteLayout.cshtml";
+}
+
+@section Estilos{
+    <link rel="stylesheet" href="~/Cliente/css/style2.css">
+     <style>
+        /* Clases para los estados de promoción */
+        .bg-vigente {
+            background-color: #FF4D4D;
+            color: white;
+            border: none;
+   
+        }
+        .bg-aplicado {
+            background-color: #84E084;
+            color: white;
+            border: none;
+    
+        }
+        .bg-pendiente {
+            background-color: #ADD8E6;
+            color: #000;
+            border: none;
+        }
+        .bg-secondary {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+           
+        }
+      
+    </style>
+}
+<section style="padding: 3rem">
+<div class="container">
+    <h2 style="color: #8E1010; font-size: 1.3rem; font-weight: bold; padding-top: 5rem; text-align: left;">
+        @Model.IdPromocionNavigation.NombrePromocion
+    </h2> 
+    <div class="col-md-12 my-12"> 
+        <p class="lead">@Model.IdPromocionNavigation.Descripcion</p>
+       <div class="alert @GetAlertClass(Model.IdPromocionNavigation.Estado) my-3"> 
+        <div class="d-flex flex-column gap-2"> 
+            <div><strong>Descuento:</strong> @(Model.IdPromocionNavigation.Descuento.ToString("P0"))</div>
+            <div><strong>Válido:</strong> @Model.IdPromocionNavigation.FechaInicio.ToString("d") al @Model.IdPromocionNavigation.FechaFin.ToString("d")</div>
+            <div><strong>Tipo:</strong> @Model.IdPromocionNavigation.TipoPromocion</div>
+            <div> <strong >@Model.IdPromocionNavigation.Estado</strong></div>
+        </div>
+    </div>
+    </div>  
+
+ <!--Sección Productos en promoción-->
+     @if (Model.Productos != null && Model.Productos.Any())
+     {
+        <div class="slider-container">
+        <h3 class="slider-title">Productos en promoción</h3>
+            <div class="slider">
+                <div class="form">
+                    @foreach (var producto in Model.Productos)
+                    {
+                        <div class="item">
+                            <div class="content">
+                                <!-- Imagen principal del producto -->
+                                @{
+                                    var imagenCentral = producto.TbImagenProducto?.FirstOrDefault(i => i.EsPrincipal == true) ??
+                                    producto.TbImagenProducto?.FirstOrDefault();
+                                }
+
+                                @if (imagenCentral?.UrlImagen != null)
+                                {
+                                    <img src="data:image/jpeg;base64,@Convert.ToBase64String(imagenCentral.UrlImagen)"
+                                         alt="@producto.NombreProducto" class="producto-imagen" />
+                                }
+                                else
+                                {
+                                    <img src="~/img/default-product.jpg" alt="Imagen no disponible" class="producto-imagen" />
+                                }
+                                <div class="des">
+                                   <div class="product-info">
+                                    <div class="product-name">@producto.NombreProducto</div>
+                                    <div class="product-prices">
+                                        <!-- Mostrar precio original y precio con descuento -->
+                                        <span class="original-price" style="text-decoration: line-through; color: #999; font-size: 0.8rem;">₡@producto.Precio.ToString("N2")</span>
+                                        <span class="discounted-price" style="color: #8E1010; font-weight: bold; font-size: 1rem;">
+                                            ₡@((producto.Precio * (1 - Model.IdPromocionNavigation.Descuento)).ToString("N2"))
+                                        </span>
+                                    </div>
+                                </div>
+                                    <a class="btn btn-details" asp-controller="Producto" asp-action="Details" asp-route-id="@producto.IdProducto">Ver detalle</a>
+                                </div>
+                            </div>
+                        </div>
+                    }        
+                </div>
+            </div>
+        </div>
+     }
+</div>
+</section>
+
+@functions {
+    string GetAlertClass(string estado)
+    {
+        return estado switch
+        {
+            "Vigente" => "bg-vigente",
+            "Aplicado" => "bg-aplicado",
+            "Pendiente" => "bg-pendiente",
+            _ => "bg-secondary" 
+        };
+    }
+}
+
+@section Scripts{
+    <script src="~/Cliente/js/app.js"></script>
+}

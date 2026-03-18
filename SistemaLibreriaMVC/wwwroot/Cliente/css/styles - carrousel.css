@@ -1,0 +1,20 @@
+.carousel-item img {
+    height: 500px; 
+    object-fit: cover; 
+}
+
+
+
+@media (max-width: 768px) {
+    .carousel-caption h2 {
+        font-size: 20px; /* Ajusta el tamaño según sea necesario */
+    }
+
+    .carousel-caption p {
+        font-size: 16px; /* Ajusta el tamaño según sea necesario */
+    }
+
+    .carousel-caption {
+        padding: 1rem; /* Asegúrate de que haya suficiente espacio alrededor del texto */
+    }
+}

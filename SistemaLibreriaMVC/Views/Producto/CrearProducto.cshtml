@@ -1,0 +1,229 @@
+﻿
+@model SistemaLibreria.Application.DTOs.ProductoDTO
+
+@section Estilos{
+     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="~/Cliente/css/stylesAnimation.css">
+}
+
+<div class="container" style="background-color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom:5rem">
+    <div style="position: relative; width: 100vw; height: 400px; background: url('/Cliente/assets/slider4.jpg'); background-size: cover; background-position: center; overflow: hidden">
+       <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: url('/Cliente/assets/wave.png'); background-size: 1000px 100px; animation: animate1 40s linear infinite; z-index: 1"></div>
+       <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: url('/Cliente/assets/wave.png'); background-size: 1000px 100px; animation: animate1 25s linear infinite; z-index: 2; opacity: 0.7"></div>
+       <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: url('/Cliente/assets/wave.png'); background-size: 1000px 100px; animation: animate1 20s linear infinite; z-index: 3; opacity: 0.5"></div>   
+    </div>
+
+    <h2 style="text-align: left;color: #8E1010;font-size: 1.5rem;font-weight: bold;margin-top:2rem; margin-bottom:2rem">Mantenimiento Libros</h2>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+    
+    <form asp-action="CrearProducto" method="post" asp-antiforgery="true" enctype="multipart/form-data" style="width: 90%">
+        <div class="row" >
+           
+            <div class="col-md-6 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Nombre Producto</label>
+                    <input class="form-control py-2 rounded-pill" asp-for="NombreProducto" required />
+                    <span asp-validation-for="NombreProducto" class="text-danger"></span>
+                </div>
+            </div>
+            
+            
+            <div class="col-md-3 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Precio</label>
+                    <input type="number" min="1000" value="1000" step="10" class="form-control py-2 rounded-pill" asp-for="Precio" required 
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
+                    <span asp-validation-for="Precio" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Stock</label>
+                    <input type="number" class="form-control py-2 rounded-pill" asp-for="Stock" required
+                    value="1" min="1"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
+                    <span asp-validation-for="Stock" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <div class="col-md-2 mb-3">
+            <div class="form-group">
+                <label class="control-label">Estado</label>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="Activo" value="true" checked>
+                    <label class="form-check-label">Activo</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="Activo" value="false">
+                    <label class="form-check-label">Inactivo</label>
+                </div>
+                <span asp-validation-for="Activo" class="text-danger"></span>
+            </div>
+        </div>
+            <!-- Selecccion subCategoria -->
+            <div class="col-md-4 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Subcategoría</label>
+                    <select asp-for="IdSubCategoria" class="form-control py-2 rounded-pill" required>
+                        @foreach (var subcat in ViewBag.ListSubCategorias)
+                        {
+                            <option value="@subcat.IdSubCategoria">@subcat.NombreSub</option>
+                        }
+                    </select>
+                    <span asp-validation-for="IdSubCategoria" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <!-- Seleccion de Etiquetas -->
+           <div class="col-md-4 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Etiquetas</label>
+                    <div class="dropdown">
+                        <button class="form-control text-start dropdown-toggle py-2 rounded-pill" type="button" 
+                                id="dropdownEtiquetas" data-bs-toggle="dropdown" 
+                                aria-expanded="false">
+                                Etiquetas
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownEtiquetas" style="width:100%">
+                            @foreach (var etiqueta in ViewBag.ListEtiquetas)
+                            {
+                                <li class="ps-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               name="selectedEtiquetas" 
+                                               value="@etiqueta.IdCategoriaEtiqueta"
+                                               id="etiqueta_@etiqueta.IdCategoriaEtiqueta">
+                                        <label class="form-check-label" for="etiqueta_@etiqueta.IdCategoriaEtiqueta">
+                                             @etiqueta.NombreEtiqueta
+                                        </label>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+             <div class="col-md-12 mb-3">
+                <div class="form-group">
+                    <label class="control-label">Descripción</label>
+                    <textarea class="form-control py-2 rounded-pill" asp-for="Descripcion" required></textarea>
+                    <span asp-validation-for="Descripcion" class="text-danger"></span>
+                </div>
+            </div>
+
+             
+            <!-- Imagen -->
+            <div class="col-md-12 mb-3">
+                <div class="form-group">
+                    <label class="control-label"></label>
+                    <input type="file" id="imageUpload" name="imageFiles" multiple  required/>
+                    
+                    <div class="image-preview-container" id="imagePreviewContainer"></div>
+        
+                </div>
+            </div>
+            
+            <!-- Crear Producto -->
+            <div class="col-md-12 mt-4">
+                <button type="submit" class="btn" style="
+                color: white; 
+                font-size: 12px;
+                font-weight: 500;
+                padding: 10px 24px;
+                border: none;
+                border-radius: 15px;
+                background:#F84241;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                transition: all 0.3s ease;
+                cursor: pointer;">
+                Guardar Producto
+            </button>
+            </div>
+        </div>
+    </form>
+
+   
+    <div class="container" form asp-action="CrearProducto">
+    <section style="padding: 3rem">
+    <div class="container py-5">
+    <h3 style="text-align: left;color: #8E1010;font-size: 1.5rem;font-weight: bold;padding-bottom: 10px;">Libros</h3>
+    <div class="table-responsive" >
+        <table class="table ">
+            <thead class="table-bordered" style="border-bottom: 4px solid #EBEDF2;">
+                <tr class="text-center">
+                    <th>Imagen</th>
+                    <th>Nombre</th>
+                    <th>Precio</th>
+                    <th>Cantidad</th>
+                    <th>Estado</th>
+                    <th>Detalle</th>
+                </tr>
+            </thead>
+            <tbody >
+                @foreach (var producto in ViewBag.ListProductos)
+                {
+                    <tr class="text-center align-middle" >
+                        <td class="align-middle">
+                           @{
+                            var imagenes = producto.TbImagenProducto as IEnumerable<SistemaLibreria.Application.DTOs.ImagenProductoDTO>;
+                            var imagenPrincipal = imagenes?.FirstOrDefault(i => i.EsPrincipal  == true) ?? imagenes?.FirstOrDefault();
+                                }
+                                @if (imagenPrincipal?.UrlImagen != null)
+                                {
+                                    <img src="data:image/jpeg;base64,@Convert.ToBase64String(imagenPrincipal.UrlImagen)"
+                                         style="width: 50px; height: 50px; object-fit: cover;" 
+                                         alt="Imagen del producto">
+                                }
+
+                        </td>
+                     <td class="align-middle">@producto.NombreProducto</td>
+                        <td>@producto.Precio</td>
+                        <td>@producto.Stock</td>
+                        <td>@(producto.Activo == true ? "Activo" : "Inactivo")</td>
+                        <td>
+                       <a class="btn btn-sm" asp-action="Editar" asp-route-id="@producto.IdProducto" 
+                       style="border-radius: 15px; background: #F84241; color: white; padding: 0.5rem 0.7rem;
+                              border: none; transition: all 0.3s ease;"
+                       title="Editar producto"
+                       onmouseover="this.style.backgroundColor='#e03130'; this.style.transform='scale(1.1)';" 
+                       onmouseout="this.style.backgroundColor='#F84241'; this.style.transform='scale(1)';">
+                        <i class="ri-edit-2-fill"></i>
+                    </a>
+                    </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    </div>
+
+    </section>
+</div>
+
+
+</div>
+
+  @section Scripts {
+            <script>
+                $(document).ready(function() {
+                    // Si hay mensaje de éxito, limpiar el formulario
+                    if ($('.alert-success').length) {
+                        document.getElementById("productForm").reset();
+                        $('#imagePreviewContainer').empty();
+                    }
+
+                    // Manejo básico de previsualización de imágenes
+                    $('#imageUpload').change(function() {
+                        const container = $('#imagePreviewContainer');
+                        container.empty();
+                       
+                });
+                }
+            </script>
+   }

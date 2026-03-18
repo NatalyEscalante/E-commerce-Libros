@@ -1,0 +1,157 @@
+:root {
+    --main-bg: #f7f9fa;
+    --aside-bg: white;
+    --main-color: #222;
+    --accent: #F84241;
+    --white: #fff;
+    --border: #e0e0e0;
+}
+
+
+
+.factura-nueva-wrapper {
+    display: flex;
+    max-width: 900px;
+    margin: 40px auto;
+    background: var(--white);
+    border-radius: 10px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+    overflow: hidden;
+}
+
+.factura-aside {
+    background: var(--aside-bg);
+    color: black;
+    padding: 80px 24px;
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-star;
+}
+
+.factura-logo {
+    width: 90px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    background: var(--white);
+    padding: 6px;
+}
+
+.factura-aside h2 {
+    margin-bottom: 24px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #F84241;
+}
+
+.factura-id, .factura-fecha {
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+    .factura-id span, .factura-fecha span {
+        font-size: 0.95em;
+        opacity: 0.8;
+    }
+
+    .factura-id strong, .factura-fecha strong {
+        display: block;
+        font-size: 1.1em;
+        margin-top: 2px;
+    }
+
+.factura-main {
+    flex: 1;
+    padding: 32px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.factura-info {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 12px;
+}
+
+.factura-bloque {
+    background: #f2f6fa;
+    border-radius: 8px;
+    padding: 18px 20px;
+    min-width: 220px;
+    box-shadow: 0 1px 4px rgba(44,44,44,0.03);
+}
+
+    .factura-bloque h4 {
+        margin-bottom: 8px;
+        color: var(--accent);
+        font-size: 1.1em;
+        font-weight: 600;
+    }
+
+.factura-productos h4 {
+    margin-bottom: 10px;
+    color: var(--accent);
+}
+
+.factura-productos table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(44,44,44,0.04);
+}
+
+.factura-productos th, .factura-productos td {
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.factura-productos thead {
+    background: #eaf3fa;
+}
+
+.factura-productos tbody tr {
+    border-bottom: 1px solid var(--border);
+}
+
+    .factura-productos tbody tr:last-child {
+        border-bottom: none;
+    }
+
+.factura-totales {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+    .factura-totales div {
+        font-size: 1.05em;
+    }
+
+.factura-total-final {
+    font-size: 1.2em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+@media (max-width: 800px) {
+    .factura-nueva-wrapper {
+        flex-direction: column;
+    }
+
+    .factura-main {
+        padding: 24px 12px;
+    }
+
+    .factura-info {
+        flex-direction: column;
+        gap: 18px;
+    }
+}

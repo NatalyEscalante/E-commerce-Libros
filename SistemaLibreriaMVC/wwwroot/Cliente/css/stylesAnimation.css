@@ -1,0 +1,29 @@
+@keyframes animate1 {
+    0% {
+        background-position: 0;
+    }
+
+    100% {
+        background-position: 1000px;
+    }
+}
+
+@keyframes animate2 {
+    0% {
+        background-position: 0;
+    }
+
+    100% {
+        background-position: 500px;
+    }
+}
+
+@keyframes animate3 {
+    0% {
+        background-position: 0;
+    }
+
+    100% {
+        background-position: 750px;
+    }
+}

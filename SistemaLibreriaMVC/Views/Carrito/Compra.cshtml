@@ -1,0 +1,63 @@
+﻿@model IEnumerable<SistemaLibreria.Application.DTOs.CompraDTO>
+
+<section style="padding: 8rem">
+<div class="container py-5">
+
+     @if (Model == null || !Model.Any())
+    {
+            <div class="alert  text-center">
+                <h4 class="py-4" style="font-weight: bold; font-size: 1rem; color: #F84241">No hay compras realizadas</h4>  
+            </div>
+        }
+       else
+        {
+        <div class="table-responsive">
+        <table class="table table-bordered ">
+            <thead >
+                <tr>
+                    <th>Usuario</th>
+                    <th>Fecha</th>
+                    <th>SubTotal</th>
+                    <th>Impuesto</th>
+                    <th>Total</th>
+                    <th>Pago</th>
+                    <th>Estado</th>
+                    <th>Vista</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pedido in Model)
+                {
+                    <tr>
+                        <td>@pedido.IdUsuarioNavigation.NombreUsuario</td>
+                        <td>@pedido.FechaCreacion.Value.ToString("dd/MM/yyyy")</td>
+                        <td>@pedido.Subtotal</td>
+                         <td>@pedido.Impuesto.ToString("P0")</td>
+                         <td>@pedido.Total</td>
+                        <td>@(pedido.IdMetodoPagoNavigation?.Metodo ?? "No especificado")</td>
+                        <td>@pedido.IdEstadoNavigation.NombreEstado</td>
+                        
+                        <td>
+                             <a class="btn btn-sm" asp-action="Details" asp-route-id="@pedido.IdCompra" 
+                       style="border-radius: 15px; background: #F84241; color: white; padding: 0.5rem 0.7rem;
+                              border: none; transition: all 0.3s ease;"
+                       title="Editar producto"
+                       onmouseover="this.style.backgroundColor='#e03130'; this.style.transform='scale(1.1)';" 
+                       onmouseout="this.style.backgroundColor='#F84241'; this.style.transform='scale(1)';">
+                       <i class="ri-eye-line"></i>
+                    </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</div>
+</section>
+
+
+@section Estilos {
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet"/>}
+  
+
